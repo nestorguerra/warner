@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plan Parque Warner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            height: 100%;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            /* Nuevos estilos para centrar el 'móvil' en la pantalla */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100%;
+            background-color: #374151; /* gray-700 */
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .iphone-frame {
+            position: relative;
+            width: 390px;
+            height: 844px;
+            max-width: 100%;
+            max-height: calc(100vh - 2rem); /* Asegura que quepa en la pantalla con padding */
+            aspect-ratio: 390 / 844;
+            background: #111827; /* gray-900 para el cuerpo de la app */
+            border: 10px solid #1f2937; /* gray-800 para el borde */
+            border-radius: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 0 2px #4b5563; /* Sombra y un brillo interior */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .iphone-frame-inner {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Oculta las esquinas del contenido */
+            border-radius: 40px;
+            position: relative;
+            background-color: #1a1a1a;
+        }
+
+        .iphone-frame::before {
+            content: '';
+            position: absolute;
+            top: 10px; /* Dentro del borde */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 28px;
+            background: #1f2937; /* Mismo color que el borde */
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 100;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+        .main-content {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        #splash-screen {
+            transition: opacity 0.5s ease-out;
+            position: absolute; /* Cambiado de fixed a absolute */
+            border-radius: 40px;
+            overflow:hidden;
+        }
+        .nav-item.active svg, .nav-item.active span {
+            color: #3b82f6;
+        }
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 1.25rem;
+            top: 2.5rem;
+            bottom: -1.5rem;
+            width: 2px;
+            background-color: #4b5563;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="bg-gray-700">
+
+    <div class="iphone-frame">
+        <div class="iphone-frame-inner">
+            <!-- Splash Screen -->
+            <div id="splash-screen" class="absolute inset-0 bg-black flex flex-col items-center justify-center z-50">
+                <svg class="w-24 h-24 text-yellow-400" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 25C113.807 25 125 36.1929 125 50V62.5H75V50C75 36.1929 86.1929 25 100 25Z" fill="currentColor"/>
+                    <path d="M162.5 75H37.5C30.5964 75 25 80.5964 25 87.5V100C25 106.904 30.5964 112.5 37.5 112.5H29.1667L41.6667 154.167C43.75 162.5 50.8333 166.667 58.3333 166.667H141.667C149.167 166.667 156.25 162.5 158.333 154.167L170.833 112.5H162.5C169.404 112.5 175 106.904 175 100V87.5C175 80.5964 169.404 75 162.5 75Z" fill="currentColor"/>
+                    <text x="50%" y="85%" dominant-baseline="middle" text-anchor="middle" font-size="20" font-weight="bold" fill="white" font-family="sans-serif">WB</text>
+                </svg>
+                <p class="text-white text-lg font-semibold mt-4">Parque Warner</p>
+            </div>
+
+            <!-- App Container -->
+            <div id="app-container" class="app-container hidden">
+                
+                <!-- Header -->
+                <header class="bg-gray-900/80 backdrop-blur-sm text-white p-4 text-center sticky top-0 z-10">
+                    <h1 id="header-title" class="text-xl font-bold">Agenda del Día</h1>
+                </header>
+
+                <!-- Main Content Area -->
+                <main class="main-content text-white p-4">
+                    
+                    <!-- Agenda View -->
+                    <div id="agenda-content" class="space-y-8">
+                        <!-- Itinerary items will be dynamically inserted here -->
+                    </div>
+
+                    <!-- Recomendaciones View -->
+                    <div id="recomendaciones-content" class="hidden space-y-6">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h2 class="text-lg font-bold text-blue-400 mb-2">App Oficial y Tiempos Reales</h2>
+                            <p class="text-gray-300 text-sm">Descargad la app oficial para consultar colas en tiempo real y ajustar el itinerario. Las estadísticas indican que Batman y Superman rondan los 24–19 min de espera, pero en días muy demandados pueden llegar a ~37 min.</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h2 class="text-lg font-bold text-blue-400 mb-2">Shows Adicionales</h2>
+                            <p class="text-gray-300 text-sm">Si tenéis energía, a las 22:15 hay otra sesión de Loca Academia de Policía y, fuera del horario solicitado, el espectáculo nocturno Justice League: Rise of the Pengüin a las 23:40 (pirámide de luz y agua).</p>
+                        </div>
+                         <div class="bg-gray-800 p-4 rounded-lg">
+                            <h2 class="text-lg font-bold text-blue-400 mb-2">Expedientes Warren</h2>
+                            <p class="text-gray-300 text-sm">El pasaje del terror abre de 15:00 a 17:30 y de 18:30 a 20:15. No recomendado a menores y suele tener esperas largas, así que solo incluidlo si os sobra tiempo.</p>
+                        </div>
+                    </div>
+
+                    <!-- Espectaculos View -->
+                    <div id="espectaculos-content" class="hidden space-y-4">
+                         <!-- Show items will be dynamically inserted here -->
+                    </div>
+
+                </main>
+
+                <!-- Bottom Navigation -->
+                <nav class="bg-gray-900/80 backdrop-blur-sm p-2 sticky bottom-0 z-10">
+                    <div class="flex justify-around">
+                        <button class="nav-item flex flex-col items-center text-gray-400 w-1/3 py-1 active" data-target="agenda-content" data-title="Agenda del Día">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            <span class="text-xs mt-1">Agenda</span>
+                        </button>
+                        <button class="nav-item flex flex-col items-center text-gray-400 w-1/3 py-1" data-target="recomendaciones-content" data-title="Recomendaciones">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            <span class="text-xs mt-1">Consejos</span>
+                        </button>
+                        <button class="nav-item flex flex-col items-center text-gray-400 w-1/3 py-1" data-target="espectaculos-content" data-title="Horario de Espectáculos">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 002 2h3a2 2 0 002-2V7a2 2 0 00-2-2H5zM5 14a2 2 0 00-2 2v3a2 2 0 002 2h3a2 2 0 002-2v-3a2 2 0 00-2-2H5z" /></svg>
+                            <span class="text-xs mt-1">Espectáculos</span>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const itineraryData = [
+        { time: '12:00 – 12:10', title: 'Entrada y orientación', details: 'Llegad puntuales, pasad el control y dirigíos hacia la zona de DC Super Heroes World.', icon: 'gate' },
+        { time: '12:10 – 12:40', title: 'Batman: Gotham City Escape', details: 'Cola media ≈ 24 min. Es la coaster nueva y la más demandada; mejor hacerla nada más llegar. Duración: ~2 min.', icon: 'rollercoaster' },
+        { time: '12:40 – 13:10', title: 'Superman: La Atracción de Acero', details: 'Andad 2–3 min hasta la entrada. Espera media ≈ 19 min. La caída vertical es brutal 😁.', icon: 'rollercoaster' },
+        { time: '13:10 – 13:35', title: 'La Venganza del Enigma', details: 'Queda al lado. Espera media ≈ 15 min y dura ~2 min.', icon: 'rollercoaster' },
+        { time: '13:35 – 14:20', title: 'Stunt Fall (Movie World Studios)', details: 'Caminad ~10 min hasta Movie World Studios. Espera ~13 min; la atracción dura algo más de un minuto pero impresiona.', icon: 'rollercoaster' },
+        { time: '14:20 – 14:40', title: 'Hotel Embrujado', details: 'A pocos pasos. Espera ≈ 13 min; experiencia con pre‑show de unos 6–8 min.', icon: 'attraction' },
+        { time: '14:40 – 15:10', title: 'Descanso y comida ligera', details: 'Aprovechad para comer algo (en Daily Planet, Gotham Burguer o similar). Evitad comidas pesadas antes de más coasters.', icon: 'food' },
+        { time: '15:10 – 16:00', title: 'Old West Territory (agua y madera)', details: 'Id hacia Old West: Coaster Express (espera ≈ 20 min, duración ~3 min) y justo después Río Bravo (espera ≈ 20 min, duración ~5 min). Si vais con calor, continuad con Cataratas Salvajes (espera ≈ 12 min) para rematar.', icon: 'water-ride' },
+        { time: '16:00 – 16:30', title: 'Relajo y traslado a Movie World', details: 'Secaros, reponed agua y caminad hacia el Teatro de Especialistas.', icon: 'walk' },
+        { time: '16:30 – 17:45', title: 'Loca Academia de Policía (17:15)', details: 'Llegad sobre las 16:30 para asegurar sitio (45 min antes). La función dura ~30 min y mezcla humor y acrobacias.', icon: 'show' },
+        { time: '17:45 – 18:30', title: 'Traslado y espera para el Gotham City Stuntshow', details: 'Caminad hacia Gotham City (7–10 min) y esperad para el show de las 18:30. Se recomienda llegar con antelación.', icon: 'walk' },
+        { time: '18:30 – 18:50', title: 'Gotham City Stuntshow', details: 'Escenas de lucha y vehículos de Batman en plena calle. Dura ~20 min.', icon: 'show' },
+        { time: '18:50 – 19:30', title: 'Traslado a Cartoon Village', details: 'Caminad 10 min hasta el Teatro Cartoon y tomad algo ligero.', icon: 'walk' },
+        { time: '19:30 – 19:50', title: 'Looney Tunes: Dance Festival Stars Edition', details: 'El show de la tarde; durará unos 20 min. Llegad 10–15 min antes para buen asiento.', icon: 'show' },
+        { time: '19:50 – 20:30', title: 'Atracción extra o compra de recuerdos', details: 'Si os apetece agua, subid a Rápidos ACME (espera ≈ 25 min). Otra opción es Correcaminos Bip Bip (espera ≈ 18 min) o visitar alguna tienda.', icon: 'attraction' },
+        { time: '20:30 – 20:50', title: 'Cena rápida', details: 'Cenad algo ligero en Hollywood Boulevard o en Old West antes del desfile.', icon: 'food' },
+        { time: '20:50 – 21:20', title: 'Superstars Parade', details: 'El desfile empieza a las 21:00. Colocaos 10 min antes en Hollywood Plaza para ver bien.', icon: 'show' },
+        { time: '21:20 – 22:00', title: 'Última atracción a elección', details: 'Revisad la app de tiempos y repetid la que más os haya gustado (Batman, Superman o Stunt Fall). Las colas serán de 20-30 min.', icon: 'rollercoaster' }
+    ];
+
+    const showsData = [
+        { name: 'Looney Tunes: Dance Festival', times: ['13:30', '19:30'] },
+        { name: 'Loca Academia de Policía', times: ['17:15', '19:30', '22:15'] },
+        { name: 'Gotham City Stuntshow', times: ['18:30', '20:00', '21:20'] },
+        { name: 'Superstars Parade', times: ['21:00'] }
+    ];
+
+    const icons = {
+        gate: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>`,
+        rollercoaster: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>`,
+        attraction: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.874 5.093c.394-.286.853-.46 1.341-.533C7.72 4.38 9.73 4 12 4s4.28.38 5.785.56c.488.073.947.247 1.341.533m-12.252 14.1c.394.286.853.46 1.341.533C7.72 19.82 9.73 20 12 20s4.28-.18 5.785-.36c.488-.073.947-.247 1.341-.533M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        food: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4z" /></svg>`,
+        'water-ride': `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>`,
+        walk: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>`,
+        show: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 002 2h3a2 2 0 002-2V7a2 2 0 00-2-2H5zM5 14a2 2 0 00-2 2v3a2 2 0 002 2h3a2 2 0 002-2v-3a2 2 0 00-2-2H5z" /></svg>`
+    };
+
+    function renderItinerary() {
+        const container = document.getElementById('agenda-content');
+        let html = '';
+        itineraryData.forEach(item => {
+            html += `
+                <div class="relative timeline-item pl-14">
+                    <div class="absolute left-0 top-1 flex items-center justify-center bg-gray-700 rounded-full h-10 w-10">
+                        ${icons[item.icon] || icons['attraction']}
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">${item.time}</p>
+                        <h3 class="font-bold text-md text-blue-300">${item.title}</h3>
+                        <p class="text-sm text-gray-300">${item.details}</p>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderShows() {
+        const container = document.getElementById('espectaculos-content');
+        let html = '';
+        showsData.forEach(show => {
+            html += `
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h2 class="text-lg font-bold text-blue-400 mb-2">${show.name}</h2>
+                    <div class="flex flex-wrap gap-2">
+                        ${show.times.map(time => `<span class="bg-blue-600 text-white text-sm font-medium px-3 py-1 rounded-full">${time}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Splash screen logic
+        const splash = document.getElementById('splash-screen');
+        const app = document.getElementById('app-container');
+        setTimeout(() => {
+            splash.style.opacity = '0';
+            app.classList.remove('hidden');
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 500);
+        }, 1500);
+
+        // Render dynamic content
+        renderItinerary();
+        renderShows();
+
+        // Navigation logic
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentPanels = {
+            'agenda-content': document.getElementById('agenda-content'),
+            'recomendaciones-content': document.getElementById('recomendaciones-content'),
+            'espectaculos-content': document.getElementById('espectaculos-content')
+        };
+        const headerTitle = document.getElementById('header-title');
+        const mainContent = document.querySelector('.main-content');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.dataset.target;
+                const newTitle = item.dataset.title;
+
+                // Update header
+                headerTitle.textContent = newTitle;
+                
+                // Toggle active class for nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                
+                // Show/hide content panels
+                Object.values(contentPanels).forEach(panel => panel.classList.add('hidden'));
+                contentPanels[targetId].classList.remove('hidden');
+                
+                // Scroll to top of content area
+                mainContent.scrollTop = 0;
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

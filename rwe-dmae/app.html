@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RWE-DMAE - Farmacia Hospitalaria</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --primary: #1e40af; --primary-light: #3b82f6; --primary-dark: #1e3a8a;
+            --bg: #0f172a; --bg-card: #1e293b; --bg-input: #334155;
+            --text: #f1f5f9; --text-muted: #94a3b8; --text-dim: #64748b;
+            --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+            --border: #475569; --radius: 12px;
+        }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); color: var(--text);
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+        .app { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            background: var(--bg-card); padding: 12px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .header h1 { font-size: 18px; font-weight: 700; }
+        .header-subtitle { font-size: 11px; color: var(--text-muted); }
+        .header-actions { display: flex; gap: 8px; }
+        .header-btn {
+            background: none; border: 1px solid var(--border); color: var(--text-muted);
+            border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+        }
+        .header-btn:hover { background: var(--bg-input); color: var(--text); }
+
+        /* Main content */
+        .main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+        .main::-webkit-scrollbar { display: none; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            background: var(--bg-card); border-top: 1px solid var(--border);
+            display: flex; flex-shrink: 0; padding: 6px 0 env(safe-area-inset-bottom, 6px);
+        }
+        .nav-btn {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            gap: 2px; padding: 8px 4px; background: none; border: none;
+            color: var(--text-dim); font-size: 10px; cursor: pointer; transition: color 0.2s;
+        }
+        .nav-btn.active { color: var(--primary-light); }
+        .nav-btn svg { width: 22px; height: 22px; }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card); border-radius: var(--radius);
+            padding: 16px; margin-bottom: 12px; border: 1px solid transparent;
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .card-title { font-size: 15px; font-weight: 600; }
+
+        /* Forms */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 10px 12px; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: 8px;
+            color: var(--text); font-size: 14px; outline: none; transition: border-color 0.2s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary-light); }
+        .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+        .form-textarea { resize: vertical; min-height: 60px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-check { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .form-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary-light); }
+        .form-check label { font-size: 13px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer; border: none; transition: all 0.2s; width: 100%;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: none; border: 1px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { background: var(--bg-input); color: var(--text); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; }
+        .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+        .btn-row .btn { flex: 1; }
+
+        /* Lists */
+        .patient-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: var(--bg-input); border-radius: 8px;
+            margin-bottom: 8px; cursor: pointer; transition: background 0.2s;
+        }
+        .patient-list-item:hover { background: var(--border); }
+        .patient-id { font-weight: 600; font-size: 14px; }
+        .patient-meta { font-size: 11px; color: var(--text-muted); }
+
+        /* Badge */
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 12px;
+            font-size: 10px; font-weight: 600; text-transform: uppercase;
+        }
+        .badge-active { background: rgba(34,197,94,0.15); color: var(--success); }
+        .badge-inactive { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .badge-warning { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+        /* Stats */
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+        .stat-card { background: var(--bg-input); border-radius: 8px; padding: 12px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--primary-light); }
+        .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Alert */
+        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .alert-warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--warning); }
+        .alert-info { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: var(--primary-light); }
+
+        /* Login */
+        .login-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100dvh; padding: 32px; max-width: 400px; margin: 0 auto;
+        }
+        .login-logo { font-size: 48px; margin-bottom: 8px; }
+        .login-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 32px; text-align: center; }
+        .login-form { width: 100%; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--bg-input); border-radius: 8px; padding: 3px; }
+        .tab-btn {
+            flex: 1; padding: 8px; text-align: center; border: none; background: none;
+            color: var(--text-muted); font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        /* Detail */
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(71,85,105,0.3); }
+        .detail-label { font-size: 12px; color: var(--text-muted); }
+        .detail-value { font-size: 13px; font-weight: 500; text-align: right; }
+
+        /* Visit timeline */
+        .visit-item { position: relative; padding-left: 24px; margin-bottom: 16px; }
+        .visit-item::before {
+            content: ''; position: absolute; left: 6px; top: 8px; width: 8px; height: 8px;
+            border-radius: 50%; background: var(--primary-light);
+        }
+        .visit-item:not(:last-child)::after {
+            content: ''; position: absolute; left: 9px; top: 20px; bottom: -12px;
+            width: 2px; background: var(--border);
+        }
+        .visit-date { font-size: 11px; color: var(--text-muted); }
+        .visit-summary { font-size: 13px; margin-top: 2px; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: var(--success); color: white; padding: 10px 20px;
+            border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 999;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+            display: flex; align-items: flex-end; justify-content: center;
+        }
+        .modal {
+            background: var(--bg-card); border-radius: 16px 16px 0 0;
+            width: 100%; max-width: 600px; max-height: 85dvh; overflow-y: auto;
+            padding: 20px 16px; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 4px; }
+
+        .hidden { display: none !important; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+        .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .empty-state p { font-size: 14px; }
+
+        /* Search */
+        .search-bar {
+            display: flex; align-items: center; gap: 8px; background: var(--bg-input);
+            border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+        }
+        .search-bar input { flex: 1; background: none; border: none; color: var(--text); font-size: 14px; outline: none; }
+        .search-bar svg { width: 18px; height: 18px; color: var(--text-dim); flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div id="login-screen" class="login-screen">
+    <div class="login-logo">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1e40af"/><path d="M20 22h24v4H20zm0 8h24v4H20zm0 8h16v4H20z" fill="#fff" opacity="0.9"/><circle cx="48" cy="42" r="8" fill="#22c55e"/><path d="M45 42l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg>
+    </div>
+    <h2 class="login-title">RWE-DMAE</h2>
+    <p class="login-sub">Registro de Datos de Vida Real<br>Farmacia Hospitalaria</p>
+    <form class="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+            <label class="form-label">Usuario</label>
+            <input type="text" id="login-user" class="form-input" placeholder="Identificador de usuario" required autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Clave</label>
+            <input type="password" id="login-pass" class="form-input" placeholder="Contrasena" required autocomplete="current-password">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Codigo 2FA</label>
+            <input type="text" id="login-2fa" class="form-input" placeholder="Codigo de verificacion" required inputmode="numeric" maxlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:8px;">Acceder</button>
+        <p style="font-size:11px; color:var(--text-dim); text-align:center; margin-top:12px;">
+            Demo: usuario <b>admin</b> / clave <b>admin</b> / 2FA <b>123456</b>
+        </p>
+    </form>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app" class="app hidden">
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h1 id="page-title">Panel de Control</h1>
+            <div class="header-subtitle" id="header-user"></div>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" onclick="exportCSV()" title="Exportar CSV">CSV</button>
+            <button class="header-btn" onclick="exportPDF()" title="Exportar PDF">PDF</button>
+            <button class="header-btn" onclick="handleLogout()" title="Cerrar sesion">Salir</button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main" id="main-content">
+        <!-- Dashboard View -->
+        <div id="view-dashboard">
+            <div class="stat-grid" id="stats-grid"></div>
+            <div id="alerts-container"></div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Pacientes Recientes</span>
+                    <button class="btn btn-sm btn-outline" onclick="switchView('patients')">Ver todos</button>
+                </div>
+                <div id="recent-patients"></div>
+            </div>
+        </div>
+
+        <!-- Patients List View -->
+        <div id="view-patients" class="hidden">
+            <div class="search-bar">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="patient-search" placeholder="Buscar por ID o diagnostico..." oninput="renderPatientList()">
+            </div>
+            <div id="patient-list-container"></div>
+            <button class="btn btn-primary" style="margin-top:12px;" onclick="openNewPatientModal()">+ Nuevo Paciente</button>
+        </div>
+
+        <!-- Patient Detail View -->
+        <div id="view-patient-detail" class="hidden"></div>
+
+        <!-- New Visit View (shown as modal) -->
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchView('dashboard')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+            <span>Panel</span>
+        </button>
+        <button class="nav-btn" onclick="switchView('patients')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Pacientes</span>
+        </button>
+        <button class="nav-btn" onclick="openNewPatientModal()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            <span>Nuevo</span>
+        </button>
+        <button class="nav-btn" onclick="switchView('export')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Exportar</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Modal container -->
+<div id="modal-container"></div>
+
+<script>
+// ============================================================
+// DATABASE LAYER - IndexedDB
+// ============================================================
+const DB_NAME = 'RWE_DMAE';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = e => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains('patients')) {
+                const ps = d.createObjectStore('patients', { keyPath: 'id' });
+                ps.createIndex('status', 'status');
+                ps.createIndex('createdAt', 'createdAt');
+            }
+            if (!d.objectStoreNames.contains('visits')) {
+                const vs = d.createObjectStore('visits', { keyPath: 'id' });
+                vs.createIndex('patientId', 'patientId');
+                vs.createIndex('date', 'date');
+            }
+            if (!d.objectStoreNames.contains('auditLog')) {
+                const al = d.createObjectStore('auditLog', { keyPath: 'id', autoIncrement: true });
+                al.createIndex('timestamp', 'timestamp');
+            }
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = e => reject(e.target.error);
+    });
+}
+
+function dbTx(store, mode) {
+    return db.transaction(store, mode).objectStore(store);
+}
+
+function dbGetAll(store) {
+    return new Promise((resolve, reject) => {
+        const req = dbTx(store, 'readonly').getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function dbGet(store, key) {
+    return new Promise((resolve, reject) => {
+        const req = dbTx(store, 'readonly').get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function dbPut(store, data) {
+    return new Promise((resolve, reject) => {
+        const req = dbTx(store, 'readwrite').put(data);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function dbDelete(store, key) {
+    return new Promise((resolve, reject) => {
+        const req = dbTx(store, 'readwrite').delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function addAuditLog(action, detail) {
+    const user = sessionStorage.getItem('rwe_user') || 'unknown';
+    dbPut('auditLog', { timestamp: new Date().toISOString(), user, action, detail });
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 min
+let sessionTimer = null;
+
+function handleLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('login-user').value;
+    const pass = document.getElementById('login-pass').value;
+    const tfa = document.getElementById('login-2fa').value;
+    // Demo credentials
+    if (user === 'admin' && pass === 'admin' && tfa === '123456') {
+        sessionStorage.setItem('rwe_user', user);
+        sessionStorage.setItem('rwe_login', Date.now().toString());
+        addAuditLog('LOGIN', `Usuario ${user} ha iniciado sesion`);
+        showApp();
+    } else {
+        showToast('Credenciales incorrectas', 'danger');
+    }
+}
+
+function handleLogout() {
+    addAuditLog('LOGOUT', 'Sesion cerrada');
+    sessionStorage.removeItem('rwe_user');
+    sessionStorage.removeItem('rwe_login');
+    clearTimeout(sessionTimer);
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+}
+
+function checkSession() {
+    const loginTime = parseInt(sessionStorage.getItem('rwe_login') || '0');
+    if (Date.now() - loginTime > SESSION_TIMEOUT) {
+        handleLogout();
+        showToast('Sesion expirada por inactividad', 'warning');
+        return false;
+    }
+    // Refresh timer
+    sessionStorage.setItem('rwe_login', Date.now().toString());
+    clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(checkSession, SESSION_TIMEOUT);
+    return true;
+}
+
+function showApp() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('header-user').textContent = sessionStorage.getItem('rwe_user') + ' | ' + new Date().toLocaleDateString('es-ES');
+    checkSession();
+    switchView('dashboard');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentView = 'dashboard';
+
+function switchView(view) {
+    if (!checkSession()) return;
+    currentView = view;
+    const views = ['dashboard', 'patients', 'patient-detail', 'export'];
+    views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== view);
+    });
+    // Update nav
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+        const targets = ['dashboard', 'patients', null, 'export'];
+        btn.classList.toggle('active', targets[i] === view);
+    });
+    // Update title
+    const titles = { dashboard: 'Panel de Control', patients: 'Pacientes', 'patient-detail': 'Detalle Paciente', export: 'Exportar Datos' };
+    document.getElementById('page-title').textContent = titles[view] || 'RWE-DMAE';
+    // Render view
+    if (view === 'dashboard') renderDashboard();
+    else if (view === 'patients') renderPatientList();
+    else if (view === 'export') renderExportView();
+    document.getElementById('main-content').scrollTop = 0;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function renderDashboard() {
+    const patients = await dbGetAll('patients');
+    const visits = await dbGetAll('visits');
+    const active = patients.filter(p => p.status === 'activo');
+    const totalInjections = visits.filter(v => v.drug).length;
+
+    // Avg interval
+    let avgInterval = 0;
+    if (visits.length > 1) {
+        const byPatient = {};
+        visits.forEach(v => {
+            if (!byPatient[v.patientId]) byPatient[v.patientId] = [];
+            byPatient[v.patientId].push(new Date(v.date));
+        });
+        let intervals = [];
+        Object.values(byPatient).forEach(dates => {
+            dates.sort((a, b) => a - b);
+            for (let i = 1; i < dates.length; i++) {
+                intervals.push((dates[i] - dates[i-1]) / (1000*60*60*24));
+            }
+        });
+        if (intervals.length) avgInterval = Math.round(intervals.reduce((a,b)=>a+b,0) / intervals.length);
+    }
+
+    // Fluid percentage
+    const withFluid = visits.filter(v => v.irf || v.srf || v.ped).length;
+    const fluidPct = visits.length ? Math.round(withFluid / visits.length * 100) : 0;
+
+    document.getElementById('stats-grid').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${active.length}</div><div class="stat-label">Pacientes activos</div></div>
+        <div class="stat-card"><div class="stat-value">${totalInjections}</div><div class="stat-label">Inyecciones totales</div></div>
+        <div class="stat-card"><div class="stat-value">${avgInterval}d</div><div class="stat-label">Intervalo medio</div></div>
+        <div class="stat-card"><div class="stat-value">${fluidPct}%</div><div class="stat-label">Visitas con fluido</div></div>
+    `;
+
+    // Alerts
+    const now = new Date();
+    const alertsHtml = [];
+    for (const p of active) {
+        const pVisits = visits.filter(v => v.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+        if (pVisits.length) {
+            const lastDate = new Date(pVisits[0].date);
+            const weeksSince = Math.floor((now - lastDate) / (1000*60*60*24*7));
+            if (weeksSince >= 8) {
+                alertsHtml.push(`<div class="alert alert-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86l-8.8 15.36A1 1 0 002.36 21h19.28a1 1 0 00.87-1.5L13.71 3.86a1 1 0 00-1.74 0z"/></svg>${p.id}: sin visita en ${weeksSince} semanas</div>`);
+            }
+        } else {
+            alertsHtml.push(`<div class="alert alert-info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>${p.id}: sin visitas registradas</div>`);
+        }
+    }
+    document.getElementById('alerts-container').innerHTML = alertsHtml.join('');
+
+    // Recent patients
+    const recent = patients.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+    document.getElementById('recent-patients').innerHTML = recent.length
+        ? recent.map(p => patientListItemHTML(p)).join('')
+        : '<div class="empty-state"><p>No hay pacientes registrados</p></div>';
+}
+
+function patientListItemHTML(p) {
+    return `<div class="patient-list-item" onclick="openPatientDetail('${p.id}')">
+        <div><div class="patient-id">${p.id}</div><div class="patient-meta">${p.dmaeType} | Ojo: ${p.eye} | ${p.treatmentStart || 'Sin tto'}</div></div>
+        <span class="badge ${p.status === 'activo' ? 'badge-active' : 'badge-inactive'}">${p.status}</span>
+    </div>`;
+}
+
+// ============================================================
+// PATIENT LIST
+// ============================================================
+async function renderPatientList() {
+    const patients = await dbGetAll('patients');
+    const search = (document.getElementById('patient-search')?.value || '').toLowerCase();
+    const filtered = patients.filter(p =>
+        p.id.toLowerCase().includes(search) ||
+        (p.dmaeType || '').toLowerCase().includes(search) ||
+        (p.status || '').toLowerCase().includes(search)
+    ).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const container = document.getElementById('patient-list-container');
+    container.innerHTML = filtered.length
+        ? filtered.map(p => patientListItemHTML(p)).join('')
+        : '<div class="empty-state"><p>No se encontraron pacientes</p></div>';
+}
+
+// ============================================================
+// PATIENT DETAIL
+// ============================================================
+async function openPatientDetail(patientId) {
+    const patient = await dbGet('patients', patientId);
+    if (!patient) return;
+    const visits = (await dbGetAll('visits')).filter(v => v.patientId === patientId).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    addAuditLog('VIEW_PATIENT', patientId);
+
+    const container = document.getElementById('view-patient-detail');
+    container.innerHTML = `
+        <button class="btn btn-outline btn-sm" onclick="switchView('patients')" style="margin-bottom:12px;width:auto;">&#8592; Volver</button>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">${patient.id}</span>
+                <span class="badge ${patient.status === 'activo' ? 'badge-active' : 'badge-inactive'}">${patient.status}</span>
+            </div>
+            <div class="detail-row"><span class="detail-label">Tipo DMAE</span><span class="detail-value">${patient.dmaeType}</span></div>
+            <div class="detail-row"><span class="detail-label">Ojo afectado</span><span class="detail-value">${patient.eye}</span></div>
+            <div class="detail-row"><span class="detail-label">Edad</span><span class="detail-value">${patient.age || '-'}</span></div>
+            <div class="detail-row"><span class="detail-label">Sexo</span><span class="detail-value">${patient.sex || '-'}</span></div>
+            <div class="detail-row"><span class="detail-label">Comorbilidades</span><span class="detail-value">${(patient.comorbidities || []).join(', ') || 'Ninguna'}</span></div>
+            <div class="detail-row"><span class="detail-label">Fecha diagnostico</span><span class="detail-value">${patient.diagnosisDate || '-'}</span></div>
+            <div class="detail-row"><span class="detail-label">Inicio tratamiento</span><span class="detail-value">${patient.treatmentStart || '-'}</span></div>
+            <div class="detail-row"><span class="detail-label">Regimen</span><span class="detail-value">${patient.regimen || '-'}</span></div>
+            <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="openNewVisitModal('${patient.id}')">+ Nueva Visita</button>
+                <button class="btn btn-outline btn-sm" onclick="openEditPatientModal('${patient.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deletePatient('${patient.id}')">Eliminar</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Visitas (${visits.length})</span>
+            </div>
+            ${visits.length ? visits.map((v, i) => {
+                const injNum = visits.length - i;
+                let interval = '';
+                if (i < visits.length - 1) {
+                    const d1 = new Date(v.date), d2 = new Date(visits[i+1].date);
+                    interval = Math.round((d1 - d2) / (1000*60*60*24)) + ' dias';
+                }
+                return `<div class="visit-item" onclick="openVisitDetail('${v.id}')">
+                    <div class="visit-date">${v.date} | Inyeccion #${injNum} ${interval ? '| Intervalo: ' + interval : ''}</div>
+                    <div class="visit-summary">
+                        AV: ${v.bcva || '-'} | ${v.drug || 'Sin farmaco'} |
+                        ${[v.irf?'IRF':null, v.srf?'SRF':null, v.ped?'PED':null].filter(Boolean).join(', ') || 'Sin fluido'}
+                        ${v.regime ? ' | ' + v.regime : ''}
+                    </div>
+                </div>`;
+            }).join('') : '<div class="empty-state"><p>No hay visitas registradas</p></div>'}
+        </div>
+    `;
+    switchView('patient-detail');
+    document.getElementById('page-title').textContent = patient.id;
+}
+
+// ============================================================
+// MODALS - NEW PATIENT
+// ============================================================
+function openNewPatientModal() {
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+        <div class="modal-title">Nuevo Paciente <button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <form onsubmit="saveNewPatient(event)">
+            <div class="form-group">
+                <label class="form-label">ID Pseudonimizado *</label>
+                <input type="text" id="np-id" class="form-input" placeholder="Ej: DMAE-001" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Edad</label>
+                    <input type="number" id="np-age" class="form-input" placeholder="Edad" min="18" max="120">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sexo</label>
+                    <select id="np-sex" class="form-select"><option value="">--</option><option>Hombre</option><option>Mujer</option></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Ojo afectado *</label>
+                    <select id="np-eye" class="form-select" required><option value="">--</option><option>OD</option><option>OI</option><option>Ambos</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo DMAE *</label>
+                    <select id="np-type" class="form-select" required><option value="">--</option><option>Humeda</option><option>Seca</option><option>Atrofica</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Comorbilidades</label>
+                <div class="form-check"><input type="checkbox" id="np-hta"><label for="np-hta">HTA</label></div>
+                <div class="form-check"><input type="checkbox" id="np-dm"><label for="np-dm">Diabetes Mellitus</label></div>
+                <div class="form-check"><input type="checkbox" id="np-anticoag"><label for="np-anticoag">Anticoagulacion</label></div>
+                <div class="form-check"><input type="checkbox" id="np-other-comorb"><label for="np-other-comorb">Otras</label></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Fecha diagnostico</label>
+                    <input type="date" id="np-diag" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inicio tratamiento</label>
+                    <input type="date" id="np-tto" class="form-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Regimen de tratamiento</label>
+                <select id="np-regimen" class="form-select"><option value="">--</option><option>Fixed</option><option>PRN</option><option>T&E (Treat and Extend)</option></select>
+            </div>
+            <button type="submit" class="btn btn-success" style="margin-top:8px;">Guardar Paciente</button>
+        </form>
+    </div></div>`;
+}
+
+async function saveNewPatient(e) {
+    e.preventDefault();
+    const id = document.getElementById('np-id').value.trim();
+    // Check duplicate
+    const existing = await dbGet('patients', id);
+    if (existing) { showToast('Ya existe un paciente con ese ID', 'danger'); return; }
+
+    const comorbidities = [];
+    if (document.getElementById('np-hta').checked) comorbidities.push('HTA');
+    if (document.getElementById('np-dm').checked) comorbidities.push('DM');
+    if (document.getElementById('np-anticoag').checked) comorbidities.push('Anticoagulacion');
+    if (document.getElementById('np-other-comorb').checked) comorbidities.push('Otras');
+
+    const patient = {
+        id,
+        age: document.getElementById('np-age').value || null,
+        sex: document.getElementById('np-sex').value || null,
+        eye: document.getElementById('np-eye').value,
+        dmaeType: document.getElementById('np-type').value,
+        comorbidities,
+        diagnosisDate: document.getElementById('np-diag').value || null,
+        treatmentStart: document.getElementById('np-tto').value || null,
+        regimen: document.getElementById('np-regimen').value || null,
+        status: 'activo',
+        createdAt: new Date().toISOString()
+    };
+    await dbPut('patients', patient);
+    addAuditLog('CREATE_PATIENT', id);
+    closeModal();
+    showToast('Paciente registrado correctamente');
+    if (currentView === 'patients') renderPatientList();
+    else if (currentView === 'dashboard') renderDashboard();
+}
+
+// ============================================================
+// MODALS - EDIT PATIENT
+// ============================================================
+async function openEditPatientModal(patientId) {
+    const p = await dbGet('patients', patientId);
+    if (!p) return;
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+        <div class="modal-title">Editar Paciente <button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <form onsubmit="saveEditPatient(event, '${patientId}')">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Edad</label>
+                    <input type="number" id="ep-age" class="form-input" value="${p.age||''}" min="18" max="120">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sexo</label>
+                    <select id="ep-sex" class="form-select"><option value="">--</option><option ${p.sex==='Hombre'?'selected':''}>Hombre</option><option ${p.sex==='Mujer'?'selected':''}>Mujer</option></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Ojo afectado</label>
+                    <select id="ep-eye" class="form-select"><option value="">--</option><option ${p.eye==='OD'?'selected':''}>OD</option><option ${p.eye==='OI'?'selected':''}>OI</option><option ${p.eye==='Ambos'?'selected':''}>Ambos</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo DMAE</label>
+                    <select id="ep-type" class="form-select"><option value="">--</option><option ${p.dmaeType==='Humeda'?'selected':''}>Humeda</option><option ${p.dmaeType==='Seca'?'selected':''}>Seca</option><option ${p.dmaeType==='Atrofica'?'selected':''}>Atrofica</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Regimen</label>
+                <select id="ep-regimen" class="form-select"><option value="">--</option><option ${p.regimen==='Fixed'?'selected':''}>Fixed</option><option ${p.regimen==='PRN'?'selected':''}>PRN</option><option ${p.regimen==='T&E (Treat and Extend)'?'selected':''}>T&E (Treat and Extend)</option></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estado</label>
+                <select id="ep-status" class="form-select"><option ${p.status==='activo'?'selected':''}>activo</option><option ${p.status==='inactivo'?'selected':''}>inactivo</option></select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:8px;">Guardar Cambios</button>
+        </form>
+    </div></div>`;
+}
+
+async function saveEditPatient(e, patientId) {
+    e.preventDefault();
+    const p = await dbGet('patients', patientId);
+    p.age = document.getElementById('ep-age').value || null;
+    p.sex = document.getElementById('ep-sex').value || null;
+    p.eye = document.getElementById('ep-eye').value || p.eye;
+    p.dmaeType = document.getElementById('ep-type').value || p.dmaeType;
+    p.regimen = document.getElementById('ep-regimen').value || null;
+    p.status = document.getElementById('ep-status').value;
+    await dbPut('patients', p);
+    addAuditLog('EDIT_PATIENT', patientId);
+    closeModal();
+    showToast('Paciente actualizado');
+    openPatientDetail(patientId);
+}
+
+async function deletePatient(patientId) {
+    if (!confirm('Eliminar paciente ' + patientId + ' y todas sus visitas?')) return;
+    const visits = (await dbGetAll('visits')).filter(v => v.patientId === patientId);
+    for (const v of visits) await dbDelete('visits', v.id);
+    await dbDelete('patients', patientId);
+    addAuditLog('DELETE_PATIENT', patientId);
+    showToast('Paciente eliminado');
+    switchView('patients');
+}
+
+// ============================================================
+// MODALS - NEW VISIT
+// ============================================================
+function openNewVisitModal(patientId) {
+    const today = new Date().toISOString().split('T')[0];
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+        <div class="modal-title">Nueva Visita - ${patientId} <button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <form onsubmit="saveNewVisit(event, '${patientId}')">
+            <div class="form-group">
+                <label class="form-label">Fecha de visita *</label>
+                <input type="date" id="nv-date" class="form-input" value="${today}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Agudeza Visual (BCVA)</label>
+                    <input type="text" id="nv-bcva" class="form-input" placeholder="Ej: 20/40, 0.5, 70 ETDRS">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Escala AV</label>
+                    <select id="nv-av-scale" class="form-select"><option>ETDRS</option><option>Snellen</option><option>Decimal</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">OCT - Presencia de Fluido</label>
+                <div class="form-check"><input type="checkbox" id="nv-irf"><label for="nv-irf">IRF (Fluido Intrarretiniano)</label></div>
+                <div class="form-check"><input type="checkbox" id="nv-srf"><label for="nv-srf">SRF (Fluido Subretiniano)</label></div>
+                <div class="form-check"><input type="checkbox" id="nv-ped"><label for="nv-ped">PED (Desprendimiento Epitelio Pigmentario)</label></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Farmaco administrado</label>
+                <select id="nv-drug" class="form-select">
+                    <option value="">Sin inyeccion en esta visita</option>
+                    <option>Ranibizumab (Lucentis)</option>
+                    <option>Aflibercept (Eylea)</option>
+                    <option>Bevacizumab (Avastin)</option>
+                    <option>Faricimab (Vabysmo)</option>
+                    <option>Brolucizumab (Beovu)</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Lote</label>
+                    <input type="text" id="nv-lot" class="form-input" placeholder="Numero de lote">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dosis (mg)</label>
+                    <input type="text" id="nv-dose" class="form-input" placeholder="Ej: 0.5">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Regimen de tratamiento</label>
+                <select id="nv-regime" class="form-select"><option value="">--</option><option>Fixed</option><option>PRN</option><option>T&E (Treat and Extend)</option></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Efectos adversos / Incidencias</label>
+                <textarea id="nv-adverse" class="form-textarea" placeholder="Describir cualquier efecto adverso o incidencia"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Notas</label>
+                <textarea id="nv-notes" class="form-textarea" placeholder="Observaciones adicionales"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success" style="margin-top:8px;">Guardar Visita</button>
+        </form>
+    </div></div>`;
+}
+
+async function saveNewVisit(e, patientId) {
+    e.preventDefault();
+    const visit = {
+        id: patientId + '_' + Date.now(),
+        patientId,
+        date: document.getElementById('nv-date').value,
+        bcva: document.getElementById('nv-bcva').value || null,
+        avScale: document.getElementById('nv-av-scale').value,
+        irf: document.getElementById('nv-irf').checked,
+        srf: document.getElementById('nv-srf').checked,
+        ped: document.getElementById('nv-ped').checked,
+        drug: document.getElementById('nv-drug').value || null,
+        lot: document.getElementById('nv-lot').value || null,
+        dose: document.getElementById('nv-dose').value || null,
+        regime: document.getElementById('nv-regime').value || null,
+        adverseEvents: document.getElementById('nv-adverse').value || null,
+        notes: document.getElementById('nv-notes').value || null,
+        createdAt: new Date().toISOString()
+    };
+    await dbPut('visits', visit);
+    addAuditLog('CREATE_VISIT', `${patientId} - ${visit.date}`);
+    closeModal();
+    showToast('Visita registrada correctamente');
+    openPatientDetail(patientId);
+}
+
+// ============================================================
+// VISIT DETAIL
+// ============================================================
+async function openVisitDetail(visitId) {
+    const v = await dbGet('visits', visitId);
+    if (!v) return;
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+        <div class="modal-title">Detalle de Visita <button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <div class="detail-row"><span class="detail-label">Fecha</span><span class="detail-value">${v.date}</span></div>
+        <div class="detail-row"><span class="detail-label">Agudeza Visual</span><span class="detail-value">${v.bcva || '-'} (${v.avScale})</span></div>
+        <div class="detail-row"><span class="detail-label">IRF</span><span class="detail-value">${v.irf ? 'Si' : 'No'}</span></div>
+        <div class="detail-row"><span class="detail-label">SRF</span><span class="detail-value">${v.srf ? 'Si' : 'No'}</span></div>
+        <div class="detail-row"><span class="detail-label">PED</span><span class="detail-value">${v.ped ? 'Si' : 'No'}</span></div>
+        <div class="detail-row"><span class="detail-label">Farmaco</span><span class="detail-value">${v.drug || 'Sin inyeccion'}</span></div>
+        <div class="detail-row"><span class="detail-label">Lote</span><span class="detail-value">${v.lot || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Dosis</span><span class="detail-value">${v.dose || '-'} mg</span></div>
+        <div class="detail-row"><span class="detail-label">Regimen</span><span class="detail-value">${v.regime || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Efectos adversos</span><span class="detail-value">${v.adverseEvents || 'Ninguno'}</span></div>
+        <div class="detail-row"><span class="detail-label">Notas</span><span class="detail-value">${v.notes || '-'}</span></div>
+        <div class="btn-row" style="margin-top:16px;">
+            <button class="btn btn-danger btn-sm" onclick="deleteVisit('${v.id}','${v.patientId}')">Eliminar visita</button>
+        </div>
+    </div></div>`;
+}
+
+async function deleteVisit(visitId, patientId) {
+    if (!confirm('Eliminar esta visita?')) return;
+    await dbDelete('visits', visitId);
+    addAuditLog('DELETE_VISIT', visitId);
+    closeModal();
+    showToast('Visita eliminada');
+    openPatientDetail(patientId);
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function renderExportView() {
+    const container = document.getElementById('main-content');
+    // Check if export view exists
+    let exportView = document.getElementById('view-export');
+    if (!exportView) {
+        exportView = document.createElement('div');
+        exportView.id = 'view-export';
+        container.appendChild(exportView);
+    }
+    exportView.classList.remove('hidden');
+    exportView.innerHTML = `
+        <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Exportar Datos</div>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">
+                Exporta los datos de pacientes y visitas para analisis estadistico externo.
+                Los datos se exportan pseudonimizados sin datos personales identificables.
+            </p>
+            <button class="btn btn-primary" onclick="exportCSV()" style="margin-bottom:8px;">Exportar a CSV (Pacientes + Visitas)</button>
+            <button class="btn btn-outline" onclick="exportPDF()" style="margin-bottom:8px;">Exportar Ficha PDF del Paciente</button>
+            <button class="btn btn-outline" onclick="exportAuditLog()">Exportar Log de Auditoria</button>
+        </div>
+        <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">Integraciones (Futuras)</div>
+            <p style="font-size:12px;color:var(--text-dim);">
+                Preparado para integracion con HIS / SAP. Contacte con el equipo tecnico para activar la sincronizacion.
+            </p>
+        </div>
+    `;
+}
+
+async function exportCSV() {
+    const patients = await dbGetAll('patients');
+    const visits = await dbGetAll('visits');
+
+    // Patients CSV
+    let csv = 'ID;Edad;Sexo;Ojo;TipoDMAE;Comorbilidades;FechaDiagnostico;InicioTratamiento;Regimen;Estado\n';
+    patients.forEach(p => {
+        csv += `${p.id};${p.age||''};${p.sex||''};${p.eye};${p.dmaeType};${(p.comorbidities||[]).join(',')};${p.diagnosisDate||''};${p.treatmentStart||''};${p.regimen||''};${p.status}\n`;
+    });
+    csv += '\n\nVISITAS\nID;PacienteID;Fecha;BCVA;EscalaAV;IRF;SRF;PED;Farmaco;Lote;Dosis;Regimen;EfectosAdversos;Notas\n';
+    visits.forEach(v => {
+        csv += `${v.id};${v.patientId};${v.date};${v.bcva||''};${v.avScale||''};${v.irf?'Si':'No'};${v.srf?'Si':'No'};${v.ped?'Si':'No'};${v.drug||''};${v.lot||''};${v.dose||''};${v.regime||''};${(v.adverseEvents||'').replace(/;/g,',')};${(v.notes||'').replace(/;/g,',')}\n`;
+    });
+
+    downloadFile('rwe_dmae_export_' + new Date().toISOString().slice(0,10) + '.csv', csv, 'text/csv;charset=utf-8');
+    addAuditLog('EXPORT_CSV', `${patients.length} pacientes, ${visits.length} visitas`);
+    showToast('CSV exportado correctamente');
+}
+
+async function exportPDF() {
+    const patients = await dbGetAll('patients');
+    if (!patients.length) { showToast('No hay pacientes para exportar', 'warning'); return; }
+
+    // Select patient
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+        <div class="modal-title">Seleccionar Paciente para PDF <button class="modal-close" onclick="closeModal()">&times;</button></div>
+        ${patients.map(p => `<div class="patient-list-item" onclick="generatePDF('${p.id}')">
+            <div><div class="patient-id">${p.id}</div><div class="patient-meta">${p.dmaeType} | ${p.eye}</div></div>
+        </div>`).join('')}
+    </div></div>`;
+}
+
+async function generatePDF(patientId) {
+    const p = await dbGet('patients', patientId);
+    const visits = (await dbGetAll('visits')).filter(v => v.patientId === patientId).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+    let html = `<html><head><title>Ficha ${p.id}</title><style>
+        body{font-family:Arial,sans-serif;padding:20px;color:#333;max-width:800px;margin:0 auto}
+        h1{color:#1e40af;border-bottom:2px solid #1e40af;padding-bottom:8px}
+        h2{color:#1e40af;margin-top:20px}
+        table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+        th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}
+        th{background:#f0f4ff;font-weight:600}
+        .meta{color:#666;font-size:12px}
+        .footer{margin-top:30px;font-size:11px;color:#999;border-top:1px solid #ddd;padding-top:8px}
+    </style></head><body>
+        <h1>Ficha de Paciente - ${p.id}</h1>
+        <p class="meta">Generado: ${new Date().toLocaleString('es-ES')} | RWE-DMAE Farmacia Hospitalaria</p>
+        <h2>Datos del Paciente</h2>
+        <table><tr><th>Campo</th><th>Valor</th></tr>
+        <tr><td>Tipo DMAE</td><td>${p.dmaeType}</td></tr>
+        <tr><td>Ojo</td><td>${p.eye}</td></tr>
+        <tr><td>Edad</td><td>${p.age||'-'}</td></tr>
+        <tr><td>Sexo</td><td>${p.sex||'-'}</td></tr>
+        <tr><td>Comorbilidades</td><td>${(p.comorbidities||[]).join(', ')||'Ninguna'}</td></tr>
+        <tr><td>Fecha diagnostico</td><td>${p.diagnosisDate||'-'}</td></tr>
+        <tr><td>Inicio tratamiento</td><td>${p.treatmentStart||'-'}</td></tr>
+        <tr><td>Regimen</td><td>${p.regimen||'-'}</td></tr>
+        <tr><td>Estado</td><td>${p.status}</td></tr></table>
+        <h2>Historial de Visitas (${visits.length})</h2>
+        <table><tr><th>#</th><th>Fecha</th><th>BCVA</th><th>IRF</th><th>SRF</th><th>PED</th><th>Farmaco</th><th>Dosis</th><th>Regimen</th><th>Efectos Adversos</th></tr>
+        ${visits.map((v,i) => `<tr><td>${i+1}</td><td>${v.date}</td><td>${v.bcva||'-'}</td><td>${v.irf?'Si':'No'}</td><td>${v.srf?'Si':'No'}</td><td>${v.ped?'Si':'No'}</td><td>${v.drug||'-'}</td><td>${v.dose||'-'}</td><td>${v.regime||'-'}</td><td>${v.adverseEvents||'-'}</td></tr>`).join('')}
+        </table>
+        <div class="footer">Documento generado automaticamente por RWE-DMAE. Datos pseudonimizados conforme RGPD/LOPDGDD.</div>
+    </body></html>`;
+
+    const w = window.open('', '_blank');
+    w.document.write(html);
+    w.document.close();
+    w.print();
+    closeModal();
+    addAuditLog('EXPORT_PDF', patientId);
+    showToast('PDF generado');
+}
+
+async function exportAuditLog() {
+    const logs = await dbGetAll('auditLog');
+    let csv = 'Timestamp;Usuario;Accion;Detalle\n';
+    logs.forEach(l => {
+        csv += `${l.timestamp};${l.user};${l.action};${(l.detail||'').replace(/;/g,',')}\n`;
+    });
+    downloadFile('rwe_dmae_audit_' + new Date().toISOString().slice(0,10) + '.csv', csv, 'text/csv;charset=utf-8');
+    showToast('Log de auditoria exportado');
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function closeModal() {
+    document.getElementById('modal-container').innerHTML = '';
+}
+
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.background = type === 'danger' ? 'var(--danger)' : type === 'warning' ? 'var(--warning)' : 'var(--success)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function downloadFile(filename, content, mimeType) {
+    const blob = new Blob(['\ufeff' + content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function generateId() {
+    return 'DMAE-' + String(Math.floor(Math.random()*9000)+1000);
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+async function init() {
+    await openDB();
+    // Check existing session
+    if (sessionStorage.getItem('rwe_user')) {
+        showApp();
+    }
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Activity tracking for session timeout
+['click', 'touchstart', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, () => {
+        if (sessionStorage.getItem('rwe_user')) {
+            sessionStorage.setItem('rwe_login', Date.now().toString());
+        }
+    }, { passive: true });
+});
+
+init();
+</script>
+</body>
+</html>
